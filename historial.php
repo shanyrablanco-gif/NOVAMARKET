@@ -1,0 +1,4 @@
+<?php
+$titulo='Historial de ventas'; require_once 'includes/header.php';
+$rows=$pdo->query("SELECT v.*,u.nombre usuario,COALESCE(c.nombre,'Público general') cliente FROM ventas v JOIN usuarios u ON u.id=v.usuario_id LEFT JOIN clientes c ON c.id=v.cliente_id ORDER BY v.id DESC LIMIT 200")->fetchAll();
+?><h1>Historial de ventas</h1><div class="card"><div class="tablewrap"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th>Subtotal</th><th>IGV</th><th>Total</th></tr><?php foreach($rows as $r):?><tr><td>#<?=$r['id']?></td><td><?=e($r['fecha'])?></td><td><?=e($r['cliente'])?></td><td><?=e($r['usuario'])?></td><td>S/ <?=number_format($r['subtotal'],2)?></td><td>S/ <?=number_format($r['igv'],2)?></td><td><b>S/ <?=number_format($r['total'],2)?></b></td></tr><?php endforeach;?></table></div></div><?php require 'includes/footer.php'; ?>

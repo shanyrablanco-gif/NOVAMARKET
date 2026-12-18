@@ -1,0 +1,13 @@
+<?php
+$titulo='Productos'; require_once 'includes/header.php'; $msg='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ $st=$pdo->prepare("INSERT INTO productos(codigo,nombre,descripcion,precio_compra,precio_venta,stock,minimo,categoria_id) VALUES(?,?,?,?,?,?,?,?)");
+ try{$st->execute([trim($_POST['codigo']),trim($_POST['nombre']),trim($_POST['descripcion']??''),(float)$_POST['compra'],(float)$_POST['venta'],(int)$_POST['stock'],(int)$_POST['minimo'],(int)$_POST['categoria_id']]);$msg='Producto registrado correctamente.';}catch(PDOException $x){$msg='Error: el código puede estar repetido o faltan datos.';}
+}
+if(isset($_GET['eliminar'])){$st=$pdo->prepare("DELETE FROM productos WHERE id=?");$st->execute([(int)$_GET['eliminar']]);$msg='Producto eliminado.';}
+$cats=$pdo->query("SELECT id,nombre FROM categorias ORDER BY nombre")->fetchAll();
+$rows=$pdo->query("SELECT p.*,c.nombre categoria FROM productos p LEFT JOIN categorias c ON c.id=p.categoria_id ORDER BY p.id DESC")->fetchAll();
+?><h1>Productos</h1><?php if($msg):?><div class="alert"><?=e($msg)?></div><?php endif;?>
+<div class="card"><h2>Registrar producto</h2><?php if(!$cats):?><p>Primero registra una categoría.</p><?php else:?><form method="post"><div class="formgrid"><div><label>Código / SKU</label><input name="codigo" required></div><div><label>Nombre</label><input name="nombre" required></div><div><label>Categoría</label><select name="categoria_id" required><?php foreach($cats as $c):?><option value="<?=$c['id']?>"><?=e($c['nombre'])?></option><?php endforeach;?></select></div><div><label>Precio de compra (S/)</label><input type="number" name="compra" min="0" step=".01" required></div><div><label>Precio de venta (S/)</label><input type="number" name="venta" min="0.01" step=".01" required></div><div><label>Stock inicial</label><input type="number" name="stock" min="0" value="0" required></div><div><label>Stock mínimo</label><input type="number" name="minimo" min="0" value="5" required></div></div><label>Descripción</label><textarea name="descripcion" rows="2"></textarea><button>Guardar producto</button></form><?php endif;?></div>
+<div class="card"><h2>Inventario</h2><div class="tablewrap"><table><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr><?php foreach($rows as $r):?><tr><td><?=e($r['codigo'])?></td><td><?=e($r['nombre'])?></td><td><?=e($r['categoria'])?></td><td>S/ <?=number_format($r['precio_venta'],2)?></td><td><?=$r['stock']?></td><td><?=$r['stock']<=$r['minimo']?'Stock bajo':'Disponible'?></td><td><a class="btn danger" href="?eliminar=<?=$r['id']?>" onclick="return confirm('¿Eliminar producto?')">Eliminar</a></td></tr><?php endforeach;?></table></div></div>
+<?php require 'includes/footer.php'; ?>
